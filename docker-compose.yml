@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: talentbridge
+    ports: ["3307:3306"]
+    volumes: [dbdata:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpass"]
+      interval: 5s
+      retries: 20
+  server:
+    build: ./server
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: rootpass
+      DB_NAME: talentbridge
+      JWT_SECRET: change-me-in-prod
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["5000:5000"]
+  client:
+    build: ./client
+    depends_on: [server]
+    ports: ["8080:80"]
+  phpmyadmin:
+    image: phpmyadmin:latest
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: rootpass
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["8081:80"]
+volumes:
+  dbdata:

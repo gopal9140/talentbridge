@@ -1,0 +1,18 @@
+services:
+  server:
+    command: node --watch src/index.js
+    volumes:
+      - ./server/src:/app/src
+  client-dev:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host"
+    environment:
+      API_URL: http://server:5000
+    volumes:
+      - ./client:/app
+      - client_node_modules:/app/node_modules
+    ports: ["5173:5173"]
+    depends_on: [server]
+volumes:
+  client_node_modules:
